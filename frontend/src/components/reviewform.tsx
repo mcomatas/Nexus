@@ -16,6 +16,7 @@ const Form = ({ onClose, userReview, game }: { onClose: () => void, userReview: 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
+    setError("");
 
     try {
       if (rating && (Number(rating) < 1  || Number(rating) > 10)) {
@@ -39,9 +40,15 @@ const Form = ({ onClose, userReview, game }: { onClose: () => void, userReview: 
       if (res.ok) {
         router.refresh();
         onClose();
+      } else if (res.status === 401) {
+        setError("Session expired. Please log in again.");
+      } else {
+        setError("Something went wrong. Please try again later.");
       }
+
     } catch (err) {
       console.log(err);
+      setError("Couldn't reach the server. Please try again later.");
     } finally {
       setSubmitting(false);
     }
