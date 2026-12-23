@@ -22,7 +22,7 @@ export const ReviewList = ({ reviews }: { reviews: Review[] }) => {
       {reviews.length === 0 ?
         <>
           <div className="border-b border-text-muted py-1 mb-1"/>
-          <p className="text-text-secondary">No reivews yet...</p>
+          <p className="text-text-secondary">No reviews yet...</p>
         </>
         :
         reviewMap

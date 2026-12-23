@@ -13,7 +13,7 @@ export const ReviewsDetail = ({ reviews, user, game }: { reviews: ReviewsRespons
       </div>
       <br />
       <p className="text-sm text-text-secondary">
-        {rating_count} ratings
+        {rating_count} rating{Number(rating_count) > 1 ? "s" : ""}
       </p>
       <div className="border-b border-solid border-text-muted"/>
       <h2 className=" text-2xl font-bold">
