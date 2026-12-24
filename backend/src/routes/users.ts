@@ -41,6 +41,7 @@ export const userRoutes = {
         if (!user) return Response.json({ error: "User not found" }, { status: 404 });
         return Response.json(user, { status: 200 });
       } catch (err: any) {
+        console.error(err);
         return Response.json({ error: "Internal server error" }, { status: 500 });
       }
     },
@@ -87,6 +88,19 @@ export const userRoutes = {
         `
         if (!user) return Response.json({ error: "User not found" }, { status: 404 });
         return new Response(null, { status: 204 });
+      } catch (err: any) {
+        console.error(err);
+        return Response.json({ error: "Internal server error" }, { status: 500 });
+      }
+    }
+  },
+  "/users/username/:username": {
+    GET: async (req: Bun.BunRequest) => {
+      try {
+        const username = req.params.username;
+        const [user] = await db`SELECT id, username, created_at FROM users WHERE username = ${username}`
+        if (!user) return Response.json({ error: "User not found" }, { status: 404 });
+        return Response.json(user, { status: 200 });
       } catch (err: any) {
         console.error(err);
         return Response.json({ error: "Internal server error" }, { status: 500 });
