@@ -11,7 +11,7 @@ type GamePageProps = {
 }
 
 export default async function GamePage({ params, searchParams }: GamePageProps) {
-  const { slug } = await params
+  const { slug } = await params;
   const { reviewLimit } = await searchParams;
   const limit = Number(reviewLimit) || 10; // We'll make 10 default page size
   const path = `games/slug/${slug}`;
