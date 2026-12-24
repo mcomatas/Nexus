@@ -22,8 +22,35 @@ export const gameLogRoutes = {
         }
 
         const logs = igdbId !== null
-          ? await db`SELECT * FROM game_logs WHERE user_id = ${userId} AND igdb_id = ${igdbId}`
-          : await db`SELECT * FROM game_logs WHERE user_id = ${userId}`;
+          ? await db`
+              SELECT
+                gl.id,
+                gl.user_id,
+                gl.igdb_id,
+                gl.rating,
+                gl.review_text,
+                gl.created_at,
+                gl.updated_at,
+                g.title,
+                g.slug,
+                g.cover_url
+              FROM game_logs AS gl JOIN games AS g ON gl.igdb_id = g.igdb_id
+              WHERE gl.user_id = ${userId} AND gl.igdb_id = ${igdbId}`
+          : await db`
+              SELECT
+                gl.id,
+                gl.user_id,
+                gl.igdb_id,
+                gl.rating,
+                gl.review_text,
+                gl.created_at,
+                gl.updated_at,
+                g.title,
+                g.slug,
+                g.cover_url
+              FROM game_logs AS gl JOIN games AS g ON gl.igdb_id = g.igdb_id
+              WHERE gl.user_id = ${userId}
+              ORDER BY created_at DESC`;
         return Response.json(logs, { status: 200 })
       } catch (err: any) {
         console.error(err);

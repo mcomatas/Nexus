@@ -115,3 +115,31 @@ test("GET /game-logs without user-id returns 400", async () => {
   expect(res2.status).toBe(400);
   expect(await res2.json()).toEqual({ error: "user_id required" });
 })
+
+test("GET /game-logs?user_id includes game details, newest first", async () => {
+  const { cookie, id } = await registerUser(server.url, "m@test.com", "mike");
+  await seedGame(1942, { title: "The Witcher 3", slug: "the-witcher-3" });
+  await seedGame(1020, { title: "GTA V", slug: "gta-v" });
+  await postLog(cookie, { igdb_id: 1942, rating: 8 });
+  await postLog(cookie, { igdb_id: 1020, rating: 6 });
+
+  const res = await fetch(url(`game-logs?user_id=${id}`));
+  expect(res.status).toBe(200);
+  const logs = await res.json() as { igdb_id: number; title: string; slug: string; cover_url: string | null }[];
+  expect(logs.map((log) => log.igdb_id)).toEqual([1020, 1942]);
+  expect(logs[0]).toMatchObject({ title: "GTA V", slug: "gta-v", cover_url: null });
+});
+
+test("GET /game-logs?user_id&igdb_id returns only that game", async () => {
+  const { cookie, id } = await registerUser(server.url, "m@test.com", "mike");
+  await seedGame(1942, { title: "The Witcher 3", slug: "the-witcher-3" });
+  await seedGame(1020);
+  await postLog(cookie, { igdb_id: 1942, rating: 8 });
+  await postLog(cookie, { igdb_id: 1020, rating: 6 });
+
+  const res = await fetch(url(`game-logs?user_id=${id}&igdb_id=1942`));
+  expect(res.status).toBe(200);
+  const logs = await res.json() as { igdb_id: number; title: string }[];
+  expect(logs.length).toBe(1);
+  expect(logs[0]).toMatchObject({ igdb_id: 1942, title: "The Witcher 3" });
+});
