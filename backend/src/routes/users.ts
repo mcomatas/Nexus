@@ -1,6 +1,7 @@
 import { db } from '../db.ts'
 import { getUserId } from '../lib/auth.ts'
 import { isUniqueViolation } from '../lib/db-errors.ts'
+import { parseUsername } from '../lib/validation.ts'
 
 export const userRoutes = {
   // This endpoint gets all users, probably don't want people getting users
@@ -57,11 +58,21 @@ export const userRoutes = {
         if (typeof email === "string" && !email.includes("@")) {
           return Response.json({ error: "Invalid email" }, { status: 400 });
         }
+        let cleanUsername: string | null = null;
+        if (username !== undefined) {
+          cleanUsername = parseUsername(username);
+          if (!cleanUsername) {
+            return Response.json(
+              { error: "Username must be 3-20 characters: letters, numbers, _ or -" },
+              { status: 400 }
+            )
+          }
+        }
 
         const [user] = await db`
           UPDATE users
           SET email      = COALESCE(${email ?? null}, email),
-              username   = COALESCE(${username ?? null}, username),
+              username   = COALESCE(${cleanUsername ?? null}, username),
               updated_at = NOW()
           WHERE id = ${id}
           RETURNING id, email, username, created_at, updated_at
@@ -97,7 +108,7 @@ export const userRoutes = {
   "/users/username/:username": {
     GET: async (req: Bun.BunRequest) => {
       try {
-        const username = req.params.username;
+        const username = req.params.username?.toLowerCase();
         const [user] = await db`SELECT id, username, created_at FROM users WHERE username = ${username}`
         if (!user) return Response.json({ error: "User not found" }, { status: 404 });
         return Response.json(user, { status: 200 });
