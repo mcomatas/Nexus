@@ -32,7 +32,9 @@ const UserMenu = ({ user }: { user: User }) => {
 
   return (
     <div className="flex flex-row items-center gap-x-3">
-      {user.username}
+      <NavbarLink href={`/users/${user.username}`}>
+        {user.username}
+      </NavbarLink>
       <button
         className="bg-primary text-text-primary rounded-lg px-3 py-2 cursor-pointer"
         onClick={async () => {
