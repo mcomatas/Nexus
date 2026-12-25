@@ -5,6 +5,15 @@ export type Game = {
   cover_url: string,
 }
 
+export type GameLog = Game & {
+  id: string,
+  user_id: string,
+  rating: string | null, // Numeric serialize to string. Null when played-only
+  review_text: string | null,
+  created_at: string,
+  updated_at: string,
+}
+
 export type DetailedGame = Game & {
   description: string,
   artwork_url: string,

@@ -1,4 +1,5 @@
 import { Review } from "@/lib/types";
+import Link from "next/link";
 
 export const ReviewList = ({ reviews }: { reviews: Review[] }) => {
   const reviewMap = reviews.map((review) => (
@@ -9,7 +10,9 @@ export const ReviewList = ({ reviews }: { reviews: Review[] }) => {
       <div className="border-b border-text-muted"/>
       <div className="flex flex-row gap-x-1 text-text-muted">
         Review by
-        <p className="font-semibold text-text-primary">{review.username}</p>
+        <Link href={`/users/${review.username}`}>
+          <p className="font-semibold text-text-primary hover:underline">{review.username}</p>
+        </Link>
         {review.rating && <p className="text-text-secondary">- {review.rating}</p>}
       </div>
       <p className="text-text-secondary">{review.review_text}</p>

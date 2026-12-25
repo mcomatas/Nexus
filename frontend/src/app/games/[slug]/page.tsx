@@ -3,6 +3,7 @@ import { GameDetail } from "@/components/gamedetail";
 import { ReviewsDetail } from "@/components/reviewsdetails";
 import { ReviewList } from "@/components/reviewslist";
 import { getCurrentUser } from "@/lib/session";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 
 type GamePageProps = {
@@ -11,11 +12,17 @@ type GamePageProps = {
 }
 
 export default async function GamePage({ params, searchParams }: GamePageProps) {
-  const { slug } = await params
+  const { slug } = await params;
   const { reviewLimit } = await searchParams;
   const limit = Number(reviewLimit) || 10; // We'll make 10 default page size
   const path = `games/slug/${slug}`;
-  const game = await apiFetch(path);
+  let game;
+  try {
+    game = await apiFetch(path);
+  } catch (err) {
+    if (err instanceof Error && err.message === "404") notFound();
+    throw err;
+  }
   const user = await getCurrentUser();
   const reviewPath = `games/${game.igdb_id}/reviews?limit=${limit}${user ? `&userId=${user.id}` : ""}`;
   const reviews = await apiFetch(reviewPath);

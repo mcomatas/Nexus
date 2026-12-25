@@ -19,6 +19,7 @@ Currently working on the beta with a number of features working, such as:
 - Marking games as played
 - Ratings and written reviews, with average scores
 - Accounts and login
+- User pages to view someone's library and reviews
 
 ### What's Next
-- User pages to view someone's library and reviews
+- Home page displaying recent reviews from everyone

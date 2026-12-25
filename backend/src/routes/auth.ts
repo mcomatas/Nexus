@@ -1,6 +1,7 @@
 import { db } from '../db.ts';
 import { createSession, buildSessionCookie, buildClearCookie, getUserId } from "../lib/auth.ts";
 import { isUniqueViolation } from "../lib/db-errors.ts";
+import { parseUsername } from '../lib/validation.ts';
 
 export const authRoutes = {
   "/auth/register": {
@@ -14,13 +15,20 @@ export const authRoutes = {
           return Response.json({ error: "Invalid email" }, { status: 400 });
         }
         if (password.length < 8) return Response.json({ error: "Password must be at least 8 characters" }, { status: 400 });
+        const cleanUsername = parseUsername(username);
+        if (!cleanUsername) {
+          return Response.json(
+            { error: "Username must be 3-20 characters: letters, numbers, _ or -" },
+            { status: 400 }
+          )
+        }
 
         const hashedPassword = await Bun.password.hash(password);
 
         const user = await db.begin(async (tx) => {
           const [user] = await tx`
             INSERT INTO users (email, username)
-            VALUES (${email}, ${username})
+            VALUES (${email}, ${cleanUsername})
             RETURNING id, email, username
           `;
           await tx`
